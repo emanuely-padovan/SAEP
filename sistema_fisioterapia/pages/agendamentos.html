@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fisio - Agendamentos</title>
+  </head>
+  <body>
+    <h1>Agendamento de Sessões</h1>
+    <p><a href="/principal">Voltar</a></p>
+
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Data da Sessão</th>
+          <th>Paciente</th>
+          <th>CPF</th>
+          <th>Telefone</th>
+          <th>E-mail</th>
+          <th>Plano de Tratamento</th>
+          <th>Descrição do Plano</th>
+          <th>Serviço</th>
+          <th>Alterar Data / Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#agendamentos}}
+        <tr>
+          <td>{{data_br}}</td>
+          <td>{{paciente_nome}}</td>
+          <td>{{paciente_cpf}}</td>
+          <td>{{paciente_telefone}}</td>
+          <td>{{paciente_email}}</td>
+          <td>{{plano_nome}}</td>
+          <td>{{plano_descricao}}</td>
+          <td>{{servico}}</td>
+          <td>
+            <form method="POST" action="/agendamentos/{{id_agendamento}}">
+              <input type="hidden" name="_method" value="PUT" />
+              <input
+                type="datetime-local"
+                name="data_agendamento"
+                value="{{data_input}}"
+                required
+              />
+              <button type="submit">Salvar</button>
+            </form>
+
+            <form method="POST" action="/agendamentos/{{id_agendamento}}">
+              <input type="hidden" name="_method" value="DELETE" />
+              <button type="submit">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {{/agendamentos}}
+      </tbody>
+    </table>
+
+    <h2>Cadastrar sessão</h2>
+    <form method="POST" action="/agendamentos">
+      <select name="plano_tratamento_id" required>
+        <option value="">Selecione o plano de tratamento...</option>
+        {{#planos}}
+        <option value="{{id_plano_tratamento}}">
+          {{paciente_nome}} - {{nome}}
+        </option>
+        {{/planos}}
+      </select>
+
+      <input type="datetime-local" name="data_agendamento" required />
+      <input
+        type="text"
+        name="servico"
+        placeholder="Serviço / procedimento da sessão"
+        required
+      />
+
+      <button type="submit">Cadastrar</button>
+    </form>
+
+    {{#erro}}
+    <p style="color: red;">{{erro}}</p>
+    {{/erro}}
+  </body>
+</html>

@@ -32,58 +32,66 @@ const script = `
 CREATE DATABASE IF NOT EXISTS oficina;
 USE oficina;
 
-CREATE TABLE IF NOT EXISTS cliente(
-    id_cliente INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(200) NOT NULL,
-    cpf VARCHAR(150) NOT NULL UNIQUE,
-    email VARCHAR(255) NOT NULL,
-    telefone CHAR(11)
+CREATE TABLE usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  senha VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS veiculo(
-    id_veiculo INT AUTO_INCREMENT PRIMARY KEY,
-    marca VARCHAR(100) NOT NULL,
-    modelo VARCHAR(100) NOT NULL,
-    placa VARCHAR(100) NOT NULL,
-    ano YEAR,
-    id_cliente INT NOT NULL,
-    FOREIGN KEY (id_cliente) REFERENCES cliente(id_cliente)
+CREATE TABLE clientes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  cpf VARCHAR(255) NOT NULL,
+  telefone VARCHAR(20),
+  email VARCHAR(100)
 );
 
-CREATE TABLE IF NOT EXISTS agendamento(
-    id_agendamento INT AUTO_INCREMENT PRIMARY KEY,
-    id_veiculo INT,
-    data_agendamento DATETIME NOT NULL,
-    servico VARCHAR(100),
-    FOREIGN KEY (id_veiculo) REFERENCES veiculo(id_veiculo)
+CREATE TABLE veiculos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  cliente_id INT NOT NULL,
+  placa VARCHAR(10) NOT NULL,
+  marca VARCHAR(50),
+  modelo VARCHAR(50),
+  ano INT,
+  FOREIGN KEY (cliente_id) REFERENCES clientes(id)
 );
 
-CREATE TABLE IF NOT EXISTS usuario(
-    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(200) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    senha VARCHAR(150) NOT NULL
+CREATE TABLE agendamentos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  veiculo_id INT NOT NULL,
+  data_agendamento DATETIME NOT NULL,
+  servico VARCHAR(100),
+  FOREIGN KEY (veiculo_id) REFERENCES veiculos(id)
 );
 
-INSERT INTO cliente (nome, cpf, email, telefone) VALUES
-('João Silva', ${sql(cpf1)}, 'joao@gmail.com', '11987654321'),
-('Maria Oliveira', ${sql(cpf2)}, 'maria@gmail.com', '11976543210'),
-('Pedro Santos', ${sql(cpf3)}, 'pedro@gmail.com', '11965432109');
+-- RN01: pelo menos 3 registros em cada tabela
 
-INSERT INTO veiculo (marca, modelo, placa, ano, id_cliente) VALUES
-('Toyota', 'Corolla', 'ABC1D23', 2022, 1),
-('Honda', 'Civic', 'DEF4G56', 2021, 2),
-('Volkswagen', 'Gol', 'GHI7J89', 2019, 3);
+-- Usuario de teste: admin@oficina.com / 123456
+INSERT INTO usuarios (nome, email, senha) VALUES
+  ('Administrador', 'admin@oficina.com', '$2a$10$3jLjOS4/vbPxxrSOttbC6uDgmSSbhOu8QS/.iW5Ik4uyUhEvi8CFq'),
+  ('Carlos Mecanico', 'carlos@oficina.com', '$2a$10$3jLjOS4/vbPxxrSOttbC6uDgmSSbhOu8QS/.iW5Ik4uyUhEvi8CFq'),
+  ('Fernanda Atendente', 'fernanda@oficina.com', '$2a$10$3jLjOS4/vbPxxrSOttbC6uDgmSSbhOu8QS/.iW5Ik4uyUhEvi8CFq');
 
-INSERT INTO agendamento (id_veiculo, data_agendamento, servico) VALUES
-(1, '2026-11-12 09:00:00', 'Troca de óleo'),
-(2, '2026-11-13 14:30:00', 'Revisão completa'),
-(3, '2026-11-14 10:00:00', 'Alinhamento e balanceamento');
+-- CPF salvo criptografado [RN03]
+INSERT INTO clientes (nome, cpf, telefone, email) VALUES
+  ('Joao da Silva', 'b9332f3140efaf757e4d684975ef3365', '(11) 90000-1111', 'joao.silva@email.com'),
+  ('Maria Souza', 'be4f639df4cd927594a5e3084b540dc1', '(11) 90000-2222', 'maria.souza@email.com'),
+  ('Pedro Oliveira', '65eea67226931d6bc95e431330183923', '(11) 90000-3333', 'pedro.oliveira@email.com');
 
-INSERT INTO usuario (nome, email, senha) VALUES
-('Carlos Mendes', 'carlos@mecanica.com', ${sql(senha1)}),
-('Ana Costa', 'ana@mecanica.com', ${sql(senha2)}),
-('Lucas Ferreira', 'lucas@mecanica.com', ${sql(senha3)});
+-- Cada veiculo associado a um cliente [RN09]
+INSERT INTO veiculos (cliente_id, placa, marca, modelo, ano) VALUES
+  (1, 'ABC1D23', 'Volkswagen', 'Gol', 2018),
+  (2, 'DEF4E56', 'Fiat', 'Palio', 2015),
+  (3, 'GHI7F89', 'Chevrolet', 'Onix', 2021);
+
+-- Datas fora de ordem para provar que a ordenacao funciona [RN07]
+INSERT INTO agendamentos (veiculo_id, data_agendamento, servico) VALUES
+  (2, '2026-11-05 09:00:00', 'Troca de oleo'),
+  (1, '2026-10-20 14:30:00', 'Alinhamento e balanceamento'),
+  (3, '2026-10-28 08:00:00', 'Revisao dos freios');
+
+
 `;
 
 const caminho_saida = path.join(__dirname, 'database', 'script.sql');

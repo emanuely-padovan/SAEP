@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fisio - Planos de Tratamento</title>
+  </head>
+  <body>
+    <h1>Planos de Tratamento</h1>
+    <p><a href="/principal">Voltar</a></p>
+
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Paciente</th>
+          <th>Nome do Plano</th>
+          <th>Descrição</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#planos}}
+        <tr>
+          <td>{{paciente_nome}}</td>
+          <td>{{nome}}</td>
+          <td>{{descricao}}</td>
+          <td>
+            <a href="/plano-tratamentos?editar={{id_plano_tratamento}}">Editar</a>
+            <form method="POST" action="/plano-tratamentos/{{id_plano_tratamento}}">
+              <input type="hidden" name="_method" value="DELETE" />
+              <button type="submit">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {{/planos}}
+      </tbody>
+    </table>
+
+    <h2>
+      {{#editando}}Editar{{/editando}}{{^editando}}Cadastrar{{/editando}}
+      plano de tratamento
+    </h2>
+
+    <form method="POST" action="{{acao}}">
+      {{#editando}}
+      <input type="hidden" name="_method" value="PUT" />
+      {{/editando}}
+
+      <select name="paciente_id" required>
+        <option value="">Selecione o paciente...</option>
+        {{#pacientes}}
+        <option value="{{id_paciente}}" {{selecionado}}>{{nome}}</option>
+        {{/pacientes}}
+      </select>
+
+      <input
+        type="text"
+        name="nome"
+        placeholder="Nome do plano"
+        value="{{form.nome}}"
+        required
+      />
+      <input
+        type="text"
+        name="descricao"
+        placeholder="Descrição do tratamento"
+        value="{{form.descricao}}"
+      />
+      <button type="submit">
+        {{#editando}}Salvar{{/editando}}{{^editando}}Cadastrar{{/editando}}
+      </button>
+    </form>
+
+    {{#erro}}
+    <p style="color: red;">{{erro}}</p>
+    {{/erro}}
+  </body>
+</html>
