@@ -15,31 +15,31 @@
     </form>
 
     <table border="1">
-        <tr><th>NOME</th><th>CPF</th><th>TELEFONE</th><th>E-MAIL</th></tr>
-        {{#clientes}}
+        <tr><th>MARCA</th><th>MODELO</th><th>PLACA</th><th>ANO</th></tr>
+        {{#veiculos}}
         <tr>
             <td>{{marca}}</td>
             <td>{{modelo}}</td>
             <td>{{placa}}</td>
             <td>{{ano}}</td>
             <td>
-                <a href="/clientes?editar={{id}}">✏️</a>
-                <form method="POST" action="/clientes/{{id}}">
+                <a href="/veiculos?editar={{id}}">✏️</a>
+                <form method="POST" action="/veiculos/{{id}}">
                     <input type="hidden" name="_method" value="DELETE"/>
                     <button>🗑️</button>
                 </form>
             </td>
         </tr>
-        {{/clientes}}
+        {{/veiculos}}
     </table>
 
-    <h2>{{#editando}}Editar{{/editando}} {{^editando}}Cadastrar{{/editando}} cliente</h2>
+    <h2>{{#editando}}Editar{{/editando}} {{^editando}}Cadastrar{{/editando}} veiculo</h2>
     <form method="POST" action="{{acao}}">{{editando}}
         <input type="hiden" name="_method" value="PUT"/>{{editando}}
-        <input type="text" name="nome" placeholder="Insira um nome..." value="{{form.nome}}" required/>
-        <input type="text" name="cpf" placeholder="Insira seu CPF..." value="{{form.cpf}}" required/>
-        <input type="text" name="telefone" placeholder="Insira seu telefone..." value="{{form.telefone}}" required/>
-        <input type="email" name="email" placeholder="Insira um email..." value="{{form.email}}" required/>
+        <input type="text" name="marca" placeholder="Insira uma marca..." value="{{form.marca}}" required/>
+        <input type="text" name="modelo" placeholder="Insira seu modelo..." value="{{form.modelo}}" required/>
+        <input type="text" name="placa" placeholder="Insira a placa..." value="{{form.placa}}" required/>
+        <input type="email" name="ano" placeholder="Ano de lançamento..." value="{{form.ano}}" required/>
 
         <button>{{#editando}}Salvar{{/editando}} {{^editando}}Cadastrar{{/editando}}</button>
     </form>
