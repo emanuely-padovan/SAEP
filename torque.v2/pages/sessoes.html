@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tatoo - Sessões</title>
+  </head>
+  <body>
+    <h1>Sessões</h1>
+    <p><a href="/principal"> Voltar </a></p>
+    <table border="1">
+      <tr>
+        <th>Tipo</th>
+        <th>Região</th>
+        <th>Referência</th>
+        <th>Cliente</th>
+        <th></th>
+      </tr>
+      {{#sessoes}}
+      <tr>
+        <td>{{tipo}}</td>
+        <td>{{regiao}}</td>
+        <td>{{referencia}}</td>
+        <td>{{cliente_id}}</td>
+        <td>
+          <a href="/sessoes?editar={{id}}">Editar</a>
+
+          <form method="POST" action="/sessoes/{{id}}">
+            <input type="hidden" name="_method" value="DELETE" />
+            <button>Excluir</button>
+          </form>
+        </td>
+      </tr>
+      {{/sessoes}}
+    </table>
+
+    <h2>
+      {{#editando}} Editar {{/editando}}{{^editando}} Cadastrar {{/editando}}
+      sessão
+    </h2>
+
+    <form method="POST" action="{{acao}}">
+      {{#editando}}<input type="hidden" name="_method" value="PUT" />
+      {{/editando}}
+      <select name="cliente_id" required>
+        <option value="">Selecione o cliente...</option>
+        {{#clientes}}
+        <option value="{{id}}" {{selecionado}}>{{nome}}</option>
+        {{/clientes}}
+      </select>
+
+      <input
+        type="text"
+        name="tipo"
+        placeholder="Tipo"
+        value="{{form.tipo}}"
+        required
+      />
+      <input
+        type="text"
+        name="regiao"
+        placeholder="Região"
+        value="{{form.regiao}}"
+      />
+      <input
+        type="text"
+        name="referencia"
+        placeholder="Referência"
+        value="{{form.referencia}}"
+      />
+      <button>
+        {{#editando}} Salvar {{/editando}} {{^editando}} Cadastrar {{/editando}}
+      </button>
+    </form>
+    <p>{{erro}}</p>
+  </body>
+</html>
